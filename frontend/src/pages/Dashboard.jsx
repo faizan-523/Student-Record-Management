@@ -1,54 +1,15 @@
 import StatCard from '../components/StatCard.jsx';
 import RecentStudents from '../components/RecentStudents.jsx';
 
-const TEMP_STUDENTS = [
-  {
-    rollNumber: 'CS-2026-001',
-    studentName: 'Ali Raza',
-    email: 'ali.raza@example.com',
-    department: 'Computer Science',
-    semester: 4,
-    section: 'A',
-  },
-  {
-    rollNumber: 'SE-2026-014',
-    studentName: 'Ayesha Khan',
-    email: 'ayesha.khan@example.com',
-    department: 'Software Engineering',
-    semester: 2,
-    section: 'B',
-  },
-  {
-    rollNumber: 'IT-2026-022',
-    studentName: 'Hamza Tariq',
-    email: 'hamza.tariq@example.com',
-    department: 'Information Tech',
-    semester: 6,
-    section: 'A',
-  },
-  {
-    rollNumber: 'DS-2026-009',
-    studentName: 'Fatima Noor',
-    email: 'fatima.noor@example.com',
-    department: 'Data Science',
-    semester: 4,
-    section: 'C',
-  },
-  {
-    rollNumber: 'CS-2026-031',
-    studentName: 'Usman Ahmed',
-    email: 'usman.ahmed@example.com',
-    department: 'Computer Science',
-    semester: 8,
-    section: 'A',
-  },
-];
+function Dashboard({ students = [], loading = false, error = null, onNavigate }) {
+  const uniqueDepartments = new Set(students.map((s) => s.department).filter(Boolean));
+  const uniqueSemesters = new Set(students.map((s) => s.semester).filter(Boolean));
+  const recentStudents = students.slice(0, 5);
 
-function Dashboard({ onNavigate }) {
   const stats = [
     {
       title: 'Total Students',
-      value: '148',
+      value: loading ? '...' : String(students.length),
       subtitle: 'Enrolled across all programs',
       icon: (
         <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
@@ -61,8 +22,8 @@ function Dashboard({ onNavigate }) {
     },
     {
       title: 'Departments',
-      value: '4',
-      subtitle: 'CS, SE, IT, Data Science',
+      value: loading ? '...' : String(uniqueDepartments.size),
+      subtitle: uniqueDepartments.size > 0 ? Array.from(uniqueDepartments).slice(0, 3).join(', ') : 'No departments yet',
       icon: (
         <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
           <path d="M3 21h18" />
@@ -76,8 +37,8 @@ function Dashboard({ onNavigate }) {
     },
     {
       title: 'Active Semesters',
-      value: '8',
-      subtitle: 'Spring & Fall sessions',
+      value: loading ? '...' : String(uniqueSemesters.size),
+      subtitle: 'Active academic semesters',
       icon: (
         <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
           <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
@@ -91,6 +52,12 @@ function Dashboard({ onNavigate }) {
 
   return (
     <div className="container-fluid px-0">
+      {error && (
+        <div className="alert alert-danger mb-4" role="alert">
+          {error}
+        </div>
+      )}
+
       <div className="row g-4 mb-4">
         {stats.map((stat) => (
           <div key={stat.title} className="col-12 col-md-6 col-xl-4">
@@ -105,7 +72,8 @@ function Dashboard({ onNavigate }) {
       </div>
 
       <RecentStudents
-        students={TEMP_STUDENTS}
+        students={recentStudents}
+        loading={loading}
         onViewAll={() => onNavigate('view-students')}
       />
     </div>
