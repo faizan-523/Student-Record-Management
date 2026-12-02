@@ -4,6 +4,7 @@ const API_BASE_URL = 'http://localhost:5000/api/students';
 
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
+  timeout: 10000,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -12,6 +13,9 @@ const apiClient = axios.create({
 const extractErrorMessage = (error, fallbackMessage) => {
   if (error.response?.data?.message) {
     return error.response.data.message;
+  }
+  if (error.code === 'ERR_NETWORK') {
+    return `Cannot connect to backend API at ${API_BASE_URL}. Ensure the backend server (port 5000) and MongoDB are running.`;
   }
   if (error.message) {
     return error.message;
